@@ -1,0 +1,66 @@
+тут буду дописувати деякі моменти які можу призабути, або яких не вистачає тут:
+
+________________________________________
+$$$$$$$$$ якийсь файл выдкриваэться за id і ми дістаємо це id в середені цього файлв $$$$$$$$$$
+
+так ми можемо робити переходи між карточками, і можливо між юзерами
+
+1. File naming
+
+File: app/routes/about.$id.tsx
+
+The $id part tells Remix: “this route can be anything after /about/.”
+
+/about/123 → params.id = "123"
+
+/about/team → params.id = "team"
+
+2. Accessing the id
+
+Inside this file, you can grab the id with two ways:
+
+a) Client side (useParams)
+
+import { useParams } from "@remix-run/react";
+
+export default function AboutById() {
+  const { id } = useParams(); // id comes from URL
+
+  return <h2>About page for ID: {id}</h2>;
+}
+
+
+b) Server side (loader)
+
+import { json } from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
+
+export async function loader({ params }: { params: { id: string } }) {
+  return json({ id: params.id, info: `This is data for ${params.id}` });
+}
+
+export default function AboutById() {
+  const data = useLoaderData<typeof loader>();
+  return (
+    <div>
+      <h2>ID: {data.id}</h2>
+      <p>{data.info}</p>
+    </div>
+  );
+}
+
+3. Why it works
+
+When Remix sees /about/anything, it matches about.$id.tsx.
+
+Remix gives you params.id automatically.
+
+That’s why you don’t care what the actual id is — it will always match and flow into your code.
+
+👉 In your project:
+
+Add app/routes/about.$id.tsx
+
+Go to /about/5, /about/foo, /about/99 → inside this file you’ll always see the right id.
+
+в next замість about.$id.tsx буде about.[id].tsx
